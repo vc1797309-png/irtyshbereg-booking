@@ -1,0 +1,448 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: bookings
+    description: Public availability and reservation operations
+  - name: admin
+    description: Protected administrator operations
+  - name: system
+    description: Runtime configuration and expiration operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /config:
+    get:
+      operationId: getAppConfig
+      tags: [system]
+      summary: Get public runtime mode and enabled capabilities
+      responses:
+        "200":
+          description: Runtime configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuntimeConfig"
+  /properties:
+    get:
+      operationId: getProperties
+      tags: [bookings]
+      summary: List rentable properties
+      responses:
+        "200":
+          description: Properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+  /availability:
+    get:
+      operationId: listAvailability
+      tags: [bookings]
+      summary: List occupied reservation intervals without guest details
+      parameters:
+        - name: fromDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Occupied intervals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AvailabilityInterval"
+  /bookings:
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a guest reservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingInput"
+      responses:
+        "201":
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          description: Invalid reservation details
+        "409":
+          description: Property or time is already booked
+        "503":
+          description: Database mode is unavailable
+  /booking-status:
+    get:
+      operationId: getPublicBookingStatus
+      tags: [bookings]
+      summary: Check a reservation using its ID and guest-facing code
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        "200":
+          description: Public reservation status without guest contact details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicBookingStatus"
+        "404":
+          description: Reservation was not found
+  /dadata/party:
+    post:
+      operationId: lookupCompanyByInn
+      tags: [bookings]
+      summary: Find a legal entity or sole proprietor by INN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyLookupInput"
+      responses:
+        "200":
+          description: Company details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyLookupResult"
+        "404":
+          description: Company not found
+        "502":
+          description: Company lookup provider is unavailable
+  /admin/session:
+    get:
+      operationId: getAdminSession
+      tags: [admin]
+      summary: Check administrator session
+      responses:
+        "200":
+          description: Session status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSessionStatus"
+    post:
+      operationId: createAdminSession
+      tags: [admin]
+      summary: Sign in as administrator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSessionStatus"
+        "401":
+          description: Invalid password
+        "503":
+          description: Administrator password is not configured
+    delete:
+      operationId: deleteAdminSession
+      tags: [admin]
+      summary: Sign out administrator
+      responses:
+        "204":
+          description: Session removed
+  /admin/bookings:
+    get:
+      operationId: getAdminBookings
+      tags: [admin]
+      summary: List all bookings for administrators
+      responses:
+        "200":
+          description: Booking records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+        "401":
+          description: Administrator session required
+    post:
+      operationId: createPhoneBooking
+      tags: [admin]
+      summary: Create a reservation recorded by phone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingInput"
+      responses:
+        "201":
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "401":
+          description: Administrator session required
+        "409":
+          description: Property or time is already booked
+  /admin/bookings/{id}:
+    patch:
+      operationId: updateBooking
+      tags: [admin]
+      summary: Update booking status and deposit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "401":
+          description: Administrator session required
+        "404":
+          description: Booking not found
+  /cron/expire-bookings:
+    post:
+      operationId: expireBookings
+      tags: [system]
+      summary: Cancel unpaid reservations that passed their expiration deadline
+      parameters:
+        - name: x-cron-secret
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Expiration sweep result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpireBookingsResult"
+        "401":
+          description: Invalid cron secret
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    RuntimeConfig:
+      type: object
+      properties:
+        persistence:
+          type: string
+          enum: [local, database]
+        adminLoginEnabled:
+          type: boolean
+        telegramEnabled:
+          type: boolean
+      required: [persistence, adminLoginEnabled, telegramEnabled]
+    Property:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [day, hour] }
+        capacity: { type: integer }
+        weekdayRateRub: { type: integer }
+        weekendRateRub: { type: integer }
+        cleaningBufferMinutes: { type: integer }
+        sessionDurationMinutes: { type: integer }
+      required: [id, name, kind, capacity, weekdayRateRub, weekendRateRub, cleaningBufferMinutes, sessionDurationMinutes]
+    AvailabilityInterval:
+      type: object
+      properties:
+        propertyId: { type: string }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+      required: [propertyId, startAt, endAt]
+    Booking:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        bookingNumber: { type: string }
+        propertyId: { type: string }
+        propertyName: { type: string }
+        kind: { type: string, enum: [day, hour] }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        startDate: { type: string, format: date }
+        endDate: { type: ["string", "null"], format: date }
+        slot: { type: ["string", "null"] }
+        guestCount: { type: integer }
+        guestName: { type: string }
+        guestPhone: { type: string }
+        guestEmail: { type: ["string", "null"] }
+        telegramUsername: { type: ["string", "null"] }
+        payerType: { type: string, enum: [individual, business] }
+        companyInn: { type: ["string", "null"] }
+        companyName: { type: ["string", "null"] }
+        companyKpp: { type: ["string", "null"] }
+        companyOgrn: { type: ["string", "null"] }
+        companyAddress: { type: ["string", "null"] }
+        companyDataDemo: { type: boolean }
+        status:
+          type: string
+          enum: [pending_payment, paid, checked_in, cleaning, cancelled]
+        totalRub: { type: integer }
+        prepaymentRub: { type: integer }
+        deposit:
+          type: string
+          enum: [not_received, received, returned]
+        addonIds:
+          type: array
+          items: { type: string }
+        source:
+          type: string
+          enum: [guest, phone, demo]
+        expiresAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, bookingNumber, propertyId, propertyName, kind, startAt, endAt, startDate, endDate, slot, guestCount, guestName, guestPhone, guestEmail, telegramUsername, payerType, companyInn, companyName, companyKpp, companyOgrn, companyAddress, companyDataDemo, status, totalRub, prepaymentRub, deposit, addonIds, source, expiresAt, createdAt]
+    CreateBookingInput:
+      type: object
+      properties:
+        propertyId: { type: string }
+        kind: { type: string, enum: [day, hour] }
+        startDate: { type: string, format: date }
+        endDate: { type: ["string", "null"], format: date }
+        startTime: { type: ["string", "null"] }
+        guestCount: { type: integer, minimum: 1 }
+        guestName: { type: string, minLength: 2 }
+        guestPhone: { type: string, minLength: 10 }
+        guestEmail: { type: ["string", "null"] }
+        telegramUsername: { type: ["string", "null"] }
+        payerType: { type: string, enum: [individual, business], default: individual }
+        companyInn: { type: ["string", "null"] }
+        companyName: { type: ["string", "null"] }
+        companyKpp: { type: ["string", "null"] }
+        companyOgrn: { type: ["string", "null"] }
+        companyAddress: { type: ["string", "null"] }
+        companyDataDemo: { type: boolean }
+        addonIds:
+          type: array
+          items: { type: string }
+      required: [propertyId, kind, startDate, endDate, startTime, guestCount, guestName, guestPhone, guestEmail, addonIds]
+    BookingUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending_payment, paid, checked_in, cleaning, cancelled]
+        deposit:
+          type: string
+          enum: [not_received, received, returned]
+    CompanyLookupInput:
+      type: object
+      properties:
+        inn:
+          type: string
+          pattern: "^[0-9]{10}([0-9]{2})?$"
+      required: [inn]
+    CompanyLookupResult:
+      type: object
+      properties:
+        inn: { type: string }
+        name: { type: string }
+        kpp: { type: ["string", "null"] }
+        ogrn: { type: string }
+        address: { type: string }
+        demo: { type: boolean }
+      required: [inn, name, kpp, ogrn, address, demo]
+    PublicBookingStatus:
+      type: object
+      properties:
+        bookingNumber: { type: string }
+        propertyName: { type: string }
+        kind: { type: string, enum: [day, hour] }
+        startDate: { type: string, format: date }
+        endDate: { type: ["string", "null"], format: date }
+        slot: { type: ["string", "null"] }
+        guestCount: { type: integer }
+        status:
+          type: string
+          enum: [pending_payment, paid, checked_in, cleaning, cancelled]
+        totalRub: { type: integer }
+        prepaymentRub: { type: integer }
+      required: [bookingNumber, propertyName, kind, startDate, endDate, slot, guestCount, status, totalRub, prepaymentRub]
+    AdminLoginInput:
+      type: object
+      properties:
+        password: { type: string, minLength: 1 }
+      required: [password]
+    AdminSessionStatus:
+      type: object
+      properties:
+        authenticated: { type: boolean }
+        configured: { type: boolean }
+      required: [authenticated, configured]
+    ExpireBookingsResult:
+      type: object
+      properties:
+        expiredCount: { type: integer }
+      required: [expiredCount]
+
