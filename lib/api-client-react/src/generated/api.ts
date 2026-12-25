@@ -34,9 +34,21 @@ import type {
   CompanyLookupResult,
   CreateBookingInput,
   ExpireBookingsResult,
+  FoodAdminLoginInput,
+  FoodAdminSession,
+  FoodCatalog,
+  FoodOrder,
+  FoodOrderInput,
+  FoodOrderStatusUpdate,
+  FoodProduct,
+  FoodProductStockUpdate,
+  FoodTelegramWebhookResponse,
+  FoodTelegramWebhookUpdate,
   GetPublicBookingStatusParams,
   HealthStatus,
   ListAvailabilityParams,
+  OmskAddressQuery,
+  OmskAddressSuggestions,
   Property,
   PublicBookingStatus,
   RuntimeConfig
@@ -763,6 +775,815 @@ export const useLookupCompanyByInn = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getLookupCompanyByInnMutationOptions(options), queryClient);
+    }
+
+export const getSuggestOmskAddressesUrl = () => {
+
+
+
+
+  return `/api/dadata/address`
+}
+
+/**
+ * @summary Suggest delivery addresses restricted to Omsk
+ */
+export const suggestOmskAddresses = async (omskAddressQuery: OmskAddressQuery, options?: Parameters<typeof customFetch>[1]): Promise<OmskAddressSuggestions> => {
+
+  return customFetch<OmskAddressSuggestions>(getSuggestOmskAddressesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(omskAddressQuery)
+  }
+);}
+
+
+
+
+
+export const getSuggestOmskAddressesMutationKey = () => ['suggestOmskAddresses'] as const;
+
+export const getSuggestOmskAddressesMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestOmskAddresses>>, TError,SuggestOmskAddressesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof suggestOmskAddresses>>, TError,SuggestOmskAddressesMutationVariables, TContext> => {
+
+const mutationKey = getSuggestOmskAddressesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof suggestOmskAddresses>>, SuggestOmskAddressesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  suggestOmskAddresses(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SuggestOmskAddressesMutationResult = NonNullable<Awaited<ReturnType<typeof suggestOmskAddresses>>>
+    export type SuggestOmskAddressesMutationBody = BodyType<OmskAddressQuery>
+    export type SuggestOmskAddressesMutationError = ErrorType<void>
+    export type SuggestOmskAddressesMutationVariables = {data: BodyType<OmskAddressQuery>}
+
+    /** @summary Suggest delivery addresses restricted to Omsk */
+export const useSuggestOmskAddresses = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof suggestOmskAddresses>>, TError,SuggestOmskAddressesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof suggestOmskAddresses>>,
+        TError,
+        SuggestOmskAddressesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSuggestOmskAddressesMutationOptions(options), queryClient);
+    }
+
+export const getProcessFoodTelegramWebhookUrl = () => {
+
+
+
+
+  return `/api/omskvkus/telegram/webhook`
+}
+
+/**
+ * @summary Process callbacks for the separate ОмскВкус Telegram bot
+ */
+export const processFoodTelegramWebhook = async (foodTelegramWebhookUpdate: FoodTelegramWebhookUpdate, options?: Parameters<typeof customFetch>[1]): Promise<FoodTelegramWebhookResponse> => {
+
+  return customFetch<FoodTelegramWebhookResponse>(getProcessFoodTelegramWebhookUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(foodTelegramWebhookUpdate)
+  }
+);}
+
+
+
+
+
+export const getProcessFoodTelegramWebhookMutationKey = () => ['processFoodTelegramWebhook'] as const;
+
+export const getProcessFoodTelegramWebhookMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof processFoodTelegramWebhook>>, TError,ProcessFoodTelegramWebhookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof processFoodTelegramWebhook>>, TError,ProcessFoodTelegramWebhookMutationVariables, TContext> => {
+
+const mutationKey = getProcessFoodTelegramWebhookMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof processFoodTelegramWebhook>>, ProcessFoodTelegramWebhookMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  processFoodTelegramWebhook(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ProcessFoodTelegramWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof processFoodTelegramWebhook>>>
+    export type ProcessFoodTelegramWebhookMutationBody = BodyType<FoodTelegramWebhookUpdate>
+    export type ProcessFoodTelegramWebhookMutationError = ErrorType<void>
+    export type ProcessFoodTelegramWebhookMutationVariables = {data: BodyType<FoodTelegramWebhookUpdate>}
+
+    /** @summary Process callbacks for the separate ОмскВкус Telegram bot */
+export const useProcessFoodTelegramWebhook = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof processFoodTelegramWebhook>>, TError,ProcessFoodTelegramWebhookMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof processFoodTelegramWebhook>>,
+        TError,
+        ProcessFoodTelegramWebhookMutationVariables,
+        TContext
+      > => {
+      return useMutation(getProcessFoodTelegramWebhookMutationOptions(options), queryClient);
+    }
+
+export const getGetFoodCatalogUrl = () => {
+
+
+
+
+  return `/api/catalog`
+}
+
+/**
+ * @summary Get the ОмскВкус menu and Omsk delivery zones
+ */
+export const getFoodCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<FoodCatalog> => {
+
+  return customFetch<FoodCatalog>(getGetFoodCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFoodCatalogQueryKey = () => {
+    return [
+    `/api/catalog`
+    ] as const;
+    }
+
+
+export const getGetFoodCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getFoodCatalog>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFoodCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFoodCatalog>>> = ({ signal }) => getFoodCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFoodCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFoodCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getFoodCatalog>>>
+export type GetFoodCatalogQueryError = ErrorType<unknown>
+
+
+/** @summary Get the ОмскВкус menu and Omsk delivery zones */
+export function useGetFoodCatalog<TData = Awaited<ReturnType<typeof getFoodCatalog>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFoodCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getFoodCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get the ОмскВкус menu and Omsk delivery zones */
+export function useGetFoodCatalog<TData = Awaited<ReturnType<typeof getFoodCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFoodCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getFoodCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get the ОмскВкус menu and Omsk delivery zones */
+export function useGetFoodCatalog<TData = Awaited<ReturnType<typeof getFoodCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get the ОмскВкус menu and Omsk delivery zones */
+export function useGetFoodCatalog<TData = Awaited<ReturnType<typeof getFoodCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFoodCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListFoodOrdersUrl = () => {
+
+
+
+
+  return `/api/orders`
+}
+
+/**
+ * @summary List orders for staff screens
+ */
+export const listFoodOrders = async ( options?: Parameters<typeof customFetch>[1]): Promise<FoodOrder[]> => {
+
+  return customFetch<FoodOrder[]>(getListFoodOrdersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFoodOrdersQueryKey = () => {
+    return [
+    `/api/orders`
+    ] as const;
+    }
+
+
+export const getListFoodOrdersQueryOptions = <TData = Awaited<ReturnType<typeof listFoodOrders>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFoodOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFoodOrdersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFoodOrders>>> = ({ signal }) => listFoodOrders({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFoodOrders>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListFoodOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof listFoodOrders>>>
+export type ListFoodOrdersQueryError = ErrorType<void>
+
+
+/** @summary List orders for staff screens */
+export function useListFoodOrders<TData = Awaited<ReturnType<typeof listFoodOrders>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFoodOrders>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFoodOrders>>,
+          TError,
+          Awaited<ReturnType<typeof listFoodOrders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List orders for staff screens */
+export function useListFoodOrders<TData = Awaited<ReturnType<typeof listFoodOrders>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFoodOrders>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFoodOrders>>,
+          TError,
+          Awaited<ReturnType<typeof listFoodOrders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List orders for staff screens */
+export function useListFoodOrders<TData = Awaited<ReturnType<typeof listFoodOrders>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFoodOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List orders for staff screens */
+export function useListFoodOrders<TData = Awaited<ReturnType<typeof listFoodOrders>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listFoodOrders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListFoodOrdersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateFoodOrderUrl = () => {
+
+
+
+
+  return `/api/orders`
+}
+
+/**
+ * @summary Create an order with server-calculated totals
+ */
+export const createFoodOrder = async (foodOrderInput: FoodOrderInput, options?: Parameters<typeof customFetch>[1]): Promise<FoodOrder> => {
+
+  return customFetch<FoodOrder>(getCreateFoodOrderUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(foodOrderInput)
+  }
+);}
+
+
+
+
+
+export const getCreateFoodOrderMutationKey = () => ['createFoodOrder'] as const;
+
+export const getCreateFoodOrderMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFoodOrder>>, TError,CreateFoodOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createFoodOrder>>, TError,CreateFoodOrderMutationVariables, TContext> => {
+
+const mutationKey = getCreateFoodOrderMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFoodOrder>>, CreateFoodOrderMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createFoodOrder(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFoodOrderMutationResult = NonNullable<Awaited<ReturnType<typeof createFoodOrder>>>
+    export type CreateFoodOrderMutationBody = BodyType<FoodOrderInput>
+    export type CreateFoodOrderMutationError = ErrorType<void>
+    export type CreateFoodOrderMutationVariables = {data: BodyType<FoodOrderInput>}
+
+    /** @summary Create an order with server-calculated totals */
+export const useCreateFoodOrder = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFoodOrder>>, TError,CreateFoodOrderMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createFoodOrder>>,
+        TError,
+        CreateFoodOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateFoodOrderMutationOptions(options), queryClient);
+    }
+
+export const getUpdateFoodOrderStatusUrl = (id: string,) => {
+
+
+
+
+  return `/api/orders/${id}/status`
+}
+
+/**
+ * @summary Move an order to its next allowed status
+ */
+export const updateFoodOrderStatus = async (id: string,
+    foodOrderStatusUpdate: FoodOrderStatusUpdate, options?: Parameters<typeof customFetch>[1]): Promise<FoodOrder> => {
+
+  return customFetch<FoodOrder>(getUpdateFoodOrderStatusUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(foodOrderStatusUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateFoodOrderStatusMutationKey = () => ['updateFoodOrderStatus'] as const;
+
+export const getUpdateFoodOrderStatusMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoodOrderStatus>>, TError,UpdateFoodOrderStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFoodOrderStatus>>, TError,UpdateFoodOrderStatusMutationVariables, TContext> => {
+
+const mutationKey = getUpdateFoodOrderStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFoodOrderStatus>>, UpdateFoodOrderStatusMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateFoodOrderStatus(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFoodOrderStatusMutationResult = NonNullable<Awaited<ReturnType<typeof updateFoodOrderStatus>>>
+    export type UpdateFoodOrderStatusMutationBody = BodyType<FoodOrderStatusUpdate>
+    export type UpdateFoodOrderStatusMutationError = ErrorType<void>
+    export type UpdateFoodOrderStatusMutationVariables = {id: string;data: BodyType<FoodOrderStatusUpdate>}
+
+    /** @summary Move an order to its next allowed status */
+export const useUpdateFoodOrderStatus = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoodOrderStatus>>, TError,UpdateFoodOrderStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFoodOrderStatus>>,
+        TError,
+        UpdateFoodOrderStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFoodOrderStatusMutationOptions(options), queryClient);
+    }
+
+export const getUpdateFoodProductStockUrl = (id: string,) => {
+
+
+
+
+  return `/api/products/${id}/stock`
+}
+
+/**
+ * @summary Toggle whether a product can be ordered
+ */
+export const updateFoodProductStock = async (id: string,
+    foodProductStockUpdate: FoodProductStockUpdate, options?: Parameters<typeof customFetch>[1]): Promise<FoodProduct> => {
+
+  return customFetch<FoodProduct>(getUpdateFoodProductStockUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(foodProductStockUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateFoodProductStockMutationKey = () => ['updateFoodProductStock'] as const;
+
+export const getUpdateFoodProductStockMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoodProductStock>>, TError,UpdateFoodProductStockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFoodProductStock>>, TError,UpdateFoodProductStockMutationVariables, TContext> => {
+
+const mutationKey = getUpdateFoodProductStockMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFoodProductStock>>, UpdateFoodProductStockMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateFoodProductStock(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFoodProductStockMutationResult = NonNullable<Awaited<ReturnType<typeof updateFoodProductStock>>>
+    export type UpdateFoodProductStockMutationBody = BodyType<FoodProductStockUpdate>
+    export type UpdateFoodProductStockMutationError = ErrorType<void>
+    export type UpdateFoodProductStockMutationVariables = {id: string;data: BodyType<FoodProductStockUpdate>}
+
+    /** @summary Toggle whether a product can be ordered */
+export const useUpdateFoodProductStock = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoodProductStock>>, TError,UpdateFoodProductStockMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFoodProductStock>>,
+        TError,
+        UpdateFoodProductStockMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFoodProductStockMutationOptions(options), queryClient);
+    }
+
+export const getGetFoodAdminSessionUrl = () => {
+
+
+
+
+  return `/api/food-admin/session`
+}
+
+/**
+ * @summary Check ОмскВкус administrator session
+ */
+export const getFoodAdminSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<FoodAdminSession> => {
+
+  return customFetch<FoodAdminSession>(getGetFoodAdminSessionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFoodAdminSessionQueryKey = () => {
+    return [
+    `/api/food-admin/session`
+    ] as const;
+    }
+
+
+export const getGetFoodAdminSessionQueryOptions = <TData = Awaited<ReturnType<typeof getFoodAdminSession>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodAdminSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFoodAdminSessionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFoodAdminSession>>> = ({ signal }) => getFoodAdminSession({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFoodAdminSession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFoodAdminSessionQueryResult = NonNullable<Awaited<ReturnType<typeof getFoodAdminSession>>>
+export type GetFoodAdminSessionQueryError = ErrorType<unknown>
+
+
+/** @summary Check ОмскВкус administrator session */
+export function useGetFoodAdminSession<TData = Awaited<ReturnType<typeof getFoodAdminSession>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodAdminSession>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFoodAdminSession>>,
+          TError,
+          Awaited<ReturnType<typeof getFoodAdminSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check ОмскВкус administrator session */
+export function useGetFoodAdminSession<TData = Awaited<ReturnType<typeof getFoodAdminSession>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodAdminSession>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFoodAdminSession>>,
+          TError,
+          Awaited<ReturnType<typeof getFoodAdminSession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check ОмскВкус administrator session */
+export function useGetFoodAdminSession<TData = Awaited<ReturnType<typeof getFoodAdminSession>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodAdminSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Check ОмскВкус administrator session */
+export function useGetFoodAdminSession<TData = Awaited<ReturnType<typeof getFoodAdminSession>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodAdminSession>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFoodAdminSessionQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateFoodAdminSessionUrl = () => {
+
+
+
+
+  return `/api/food-admin/session`
+}
+
+/**
+ * @summary Sign in to staff screens
+ */
+export const createFoodAdminSession = async (foodAdminLoginInput: FoodAdminLoginInput, options?: Parameters<typeof customFetch>[1]): Promise<FoodAdminSession> => {
+
+  return customFetch<FoodAdminSession>(getCreateFoodAdminSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(foodAdminLoginInput)
+  }
+);}
+
+
+
+
+
+export const getCreateFoodAdminSessionMutationKey = () => ['createFoodAdminSession'] as const;
+
+export const getCreateFoodAdminSessionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFoodAdminSession>>, TError,CreateFoodAdminSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createFoodAdminSession>>, TError,CreateFoodAdminSessionMutationVariables, TContext> => {
+
+const mutationKey = getCreateFoodAdminSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFoodAdminSession>>, CreateFoodAdminSessionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createFoodAdminSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFoodAdminSessionMutationResult = NonNullable<Awaited<ReturnType<typeof createFoodAdminSession>>>
+    export type CreateFoodAdminSessionMutationBody = BodyType<FoodAdminLoginInput>
+    export type CreateFoodAdminSessionMutationError = ErrorType<void>
+    export type CreateFoodAdminSessionMutationVariables = {data: BodyType<FoodAdminLoginInput>}
+
+    /** @summary Sign in to staff screens */
+export const useCreateFoodAdminSession = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFoodAdminSession>>, TError,CreateFoodAdminSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createFoodAdminSession>>,
+        TError,
+        CreateFoodAdminSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateFoodAdminSessionMutationOptions(options), queryClient);
+    }
+
+export const getDeleteFoodAdminSessionUrl = () => {
+
+
+
+
+  return `/api/food-admin/session`
+}
+
+/**
+ * @summary Sign out from staff screens
+ */
+export const deleteFoodAdminSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteFoodAdminSessionUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteFoodAdminSessionMutationKey = () => ['deleteFoodAdminSession'] as const;
+
+export const getDeleteFoodAdminSessionMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFoodAdminSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteFoodAdminSession>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteFoodAdminSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteFoodAdminSession>>, void> = () => {
+
+
+          return  deleteFoodAdminSession(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteFoodAdminSessionMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFoodAdminSession>>>
+
+    export type DeleteFoodAdminSessionMutationError = ErrorType<unknown>
+
+
+    /** @summary Sign out from staff screens */
+export const useDeleteFoodAdminSession = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFoodAdminSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteFoodAdminSession>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteFoodAdminSessionMutationOptions(options), queryClient);
     }
 
 export const getGetAdminSessionUrl = () => {

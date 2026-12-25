@@ -50,6 +50,24 @@ curl -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
 
 В Telegram каждая новая PostgreSQL-бронь отправляется в административный чат с кнопками подтверждения предоплаты, заезда и отмены. Webhook обновляет статус в PostgreSQL, редактирует карточку и отвечает на callback. При отсутствии Telegram-переменных отправка пропускается.
 
-## PWA и Mini Apps
+## ОмскВкус: PWA, Mini Apps, адреса и печать
 
-PWA и безопасная инициализация Telegram/VK Mini App не зависят от бота. Telegram-поля профиля используются только для предварительного заполнения формы и не подтверждают личность или оплату. Уведомления через Telegram Bot API и webhook пока отложены.
+Витрина «ОмскВкус» устанавливается как PWA из `/omskvkus/`. Service Worker кэширует оболочку приложения и статические файлы, но не кэширует `/api/` и персональные данные заказов. Telegram WebApp вызывает `ready()` и `expand()`, VK Mini App вызывает `VKWebAppInit`. Доступные имя и username используются только для предварительного заполнения; номер телефона пользователь указывает сам. Данные Mini App не подтверждают личность или оплату.
+
+При вводе адреса доставки `POST /api/dadata/address` возвращает подсказки, ограниченные Омском. Без `DADATA_API_KEY` список содержит пять демонстрационных омских адресов. На кухне и в курьерском разделе доступна печать чека на ленте 80 мм или листе A4; QR-код содержит только номер заказа.
+
+## Telegram-боты
+
+Бот «ИртышБерега» продолжает использовать `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET` и `POST /api/telegram/webhook`.
+
+Для заказов «ОмскВкус» предусмотрены отдельные переменные `FOOD_TELEGRAM_BOT_TOKEN`, `FOOD_TELEGRAM_ADMIN_CHAT_ID`, `FOOD_TELEGRAM_WEBHOOK_SECRET` и отдельный адрес `POST /api/omskvkus/telegram/webhook`. Не подставляйте секреты ИртышБерега в переменные ОмскВкуса. Когда бот настроен, новые заказы отправляются в его чат; кнопки доступны после настройки webhook. При отсутствии переменных отправка пропускается, приложение продолжает работать.
+
+Задайте `FOOD_TELEGRAM_WEBHOOK_SECRET` и передайте его тому же боту при регистрации webhook через Bot API:
+
+```sh
+curl -X POST "https://api.telegram.org/bot${FOOD_TELEGRAM_BOT_TOKEN}/setWebhook" \
+  --data-urlencode "url=https://<публичный-домен>/api/omskvkus/telegram/webhook" \
+  --data-urlencode "secret_token=${FOOD_TELEGRAM_WEBHOOK_SECRET}"
+```
+
+Webhook проверяет заголовок `X-Telegram-Bot-Api-Secret-Token`, сверяет административный чат и применяет только допустимые сервером переходы статуса. Обновление статуса «Доставлен» начисляет бонусы тем же транзакционным путём, что и служебная панель. Регистрация бота и публикация приложения выполняются отдельно.

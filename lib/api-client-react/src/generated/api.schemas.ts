@@ -225,6 +225,32 @@ export interface CompanyLookupResult {
   demo: boolean;
 }
 
+export interface OmskAddressQuery {
+  /**
+     * @minLength 3
+     * @maxLength 120
+     */
+  query: string;
+}
+
+export interface OmskAddressSuggestion {
+  /** @minLength 1 */
+  value: string;
+}
+
+export interface OmskAddressSuggestions {
+  suggestions: OmskAddressSuggestion[];
+  demo: boolean;
+}
+
+export interface FoodTelegramWebhookUpdate { [key: string]: unknown }
+
+export interface FoodTelegramWebhookResponse {
+  ok: boolean;
+  /** @nullable */
+  ignored?: string | null;
+}
+
 export type PublicBookingStatusKind = typeof PublicBookingStatusKind[keyof typeof PublicBookingStatusKind];
 
 
@@ -271,6 +297,205 @@ export interface AdminSessionStatus {
 
 export interface ExpireBookingsResult {
   expiredCount: number;
+}
+
+export interface FoodIngredient {
+  name: string;
+  amount: number;
+  unit: string;
+}
+
+export type FoodProductCategory = typeof FoodProductCategory[keyof typeof FoodProductCategory];
+
+
+export const FoodProductCategory = {
+  Пицца: 'Пицца',
+  Выпечка: 'Выпечка',
+  Гриль: 'Гриль',
+  Свой_магазин: 'Свой магазин',
+  Напитки: 'Напитки',
+} as const;
+
+export type FoodProductModifierPrices = {[key: string]: number};
+
+export interface FoodProduct {
+  id: string;
+  category: FoodProductCategory;
+  title: string;
+  description: string;
+  weightGrams: number;
+  basePrice: number;
+  modifiers: string[];
+  modifierPrices: FoodProductModifierPrices;
+  inStock: boolean;
+  ingredients: FoodIngredient[];
+}
+
+export interface FoodDeliveryZone {
+  id: string;
+  districtName: string;
+  minFreeAmount: number;
+  deliveryFee: number;
+  avgMinutes: number;
+}
+
+export interface FoodCatalog {
+  products: FoodProduct[];
+  zones: FoodDeliveryZone[];
+}
+
+export interface FoodOrderItemInput {
+  productId: string;
+  /**
+     * @minimum 1
+     * @maximum 20
+     */
+  quantity: number;
+  modifiers: string[];
+}
+
+export type FoodOrderInputDeliveryType = typeof FoodOrderInputDeliveryType[keyof typeof FoodOrderInputDeliveryType];
+
+
+export const FoodOrderInputDeliveryType = {
+  delivery: 'delivery',
+  pickup: 'pickup',
+} as const;
+
+export type FoodOrderInputPaymentMethod = typeof FoodOrderInputPaymentMethod[keyof typeof FoodOrderInputPaymentMethod];
+
+
+export const FoodOrderInputPaymentMethod = {
+  cash: 'cash',
+  'card-demo': 'card-demo',
+  'online-demo': 'online-demo',
+} as const;
+
+export interface FoodOrderInput {
+  /** @pattern ^\+?[0-9 ()-]{10,20}$ */
+  customerPhone: string;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  customerName: string;
+  deliveryType: FoodOrderInputDeliveryType;
+  districtName: string;
+  /** @maxLength 300 */
+  address: string;
+  /** @maxLength 200 */
+  pickupPoint: string;
+  /** @maxLength 80 */
+  scheduledFor: string;
+  paymentMethod: FoodOrderInputPaymentMethod;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  cashChangeFrom: number | null;
+  useBonuses: boolean;
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  items: FoodOrderItemInput[];
+}
+
+export interface FoodOrderItem {
+  productId: string;
+  title: string;
+  quantity: number;
+  unitPrice: number;
+  modifiers: string[];
+}
+
+export type FoodOrderDeliveryType = typeof FoodOrderDeliveryType[keyof typeof FoodOrderDeliveryType];
+
+
+export const FoodOrderDeliveryType = {
+  delivery: 'delivery',
+  pickup: 'pickup',
+} as const;
+
+export type FoodOrderPaymentMethod = typeof FoodOrderPaymentMethod[keyof typeof FoodOrderPaymentMethod];
+
+
+export const FoodOrderPaymentMethod = {
+  cash: 'cash',
+  'card-demo': 'card-demo',
+  'online-demo': 'online-demo',
+} as const;
+
+export type FoodOrderStatus = typeof FoodOrderStatus[keyof typeof FoodOrderStatus];
+
+
+export const FoodOrderStatus = {
+  ordered: 'ordered',
+  cooking: 'cooking',
+  ready: 'ready',
+  delivering: 'delivering',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface FoodOrder {
+  id: string;
+  orderNumber: string;
+  customerPhone: string;
+  customerName: string;
+  deliveryType: FoodOrderDeliveryType;
+  districtName: string;
+  address: string;
+  pickupPoint: string;
+  scheduledFor: string;
+  items: FoodOrderItem[];
+  paymentMethod: FoodOrderPaymentMethod;
+  /** @nullable */
+  cashChangeFrom: number | null;
+  bonusSpent: number;
+  bonusEarned: number;
+  totalPrice: number;
+  status: FoodOrderStatus;
+  courierName: string;
+  createdAt: string;
+}
+
+export type FoodOrderStatusUpdateStatus = typeof FoodOrderStatusUpdateStatus[keyof typeof FoodOrderStatusUpdateStatus];
+
+
+export const FoodOrderStatusUpdateStatus = {
+  cooking: 'cooking',
+  ready: 'ready',
+  delivering: 'delivering',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface FoodOrderStatusUpdate {
+  status: FoodOrderStatusUpdateStatus;
+}
+
+export interface FoodProductStockUpdate {
+  inStock: boolean;
+}
+
+export interface FoodAdminLoginInput {
+  /** @minLength 1 */
+  password: string;
+}
+
+export type FoodAdminSessionPersistence = typeof FoodAdminSessionPersistence[keyof typeof FoodAdminSessionPersistence];
+
+
+export const FoodAdminSessionPersistence = {
+  local: 'local',
+  database: 'database',
+} as const;
+
+export interface FoodAdminSession {
+  authenticated: boolean;
+  configured: boolean;
+  persistence: FoodAdminSessionPersistence;
 }
 
 export type ListAvailabilityParams = {

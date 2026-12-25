@@ -172,6 +172,279 @@ export const LookupCompanyByInnResponse = zod.object({
 
 
 /**
+ * @summary Suggest delivery addresses restricted to Omsk
+ */
+export const suggestOmskAddressesBodyQueryMin = 3;
+export const suggestOmskAddressesBodyQueryMax = 120;
+
+
+
+export const SuggestOmskAddressesBody = zod.object({
+  "query": zod.string().min(suggestOmskAddressesBodyQueryMin).max(suggestOmskAddressesBodyQueryMax)
+})
+
+export const suggestOmskAddressesResponseSuggestionsItemValueMin = 1;
+
+
+
+export const SuggestOmskAddressesResponse = zod.object({
+  "suggestions": zod.array(zod.object({
+  "value": zod.string().min(suggestOmskAddressesResponseSuggestionsItemValueMin)
+})),
+  "demo": zod.boolean()
+})
+
+
+/**
+ * @summary Process callbacks for the separate ОмскВкус Telegram bot
+ */
+export const ProcessFoodTelegramWebhookHeader = zod.object({
+  "X-Telegram-Bot-Api-Secret-Token": zod.string()
+})
+
+export const ProcessFoodTelegramWebhookBody = zod.record(zod.string(), zod.unknown())
+
+export const ProcessFoodTelegramWebhookResponse = zod.object({
+  "ok": zod.boolean(),
+  "ignored": zod.string().nullish()
+})
+
+
+/**
+ * @summary Get the ОмскВкус menu and Omsk delivery zones
+ */
+export const GetFoodCatalogResponse = zod.object({
+  "products": zod.array(zod.object({
+  "id": zod.string(),
+  "category": zod.enum(['Пицца', 'Выпечка', 'Гриль', 'Свой магазин', 'Напитки']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "weightGrams": zod.int(),
+  "basePrice": zod.int(),
+  "modifiers": zod.array(zod.string()),
+  "modifierPrices": zod.record(zod.string(), zod.int()),
+  "inStock": zod.boolean(),
+  "ingredients": zod.array(zod.object({
+  "name": zod.string(),
+  "amount": zod.number(),
+  "unit": zod.string()
+}))
+})),
+  "zones": zod.array(zod.object({
+  "id": zod.string(),
+  "districtName": zod.string(),
+  "minFreeAmount": zod.int(),
+  "deliveryFee": zod.int(),
+  "avgMinutes": zod.int()
+}))
+})
+
+
+/**
+ * @summary List orders for staff screens
+ */
+export const ListFoodOrdersResponseItem = zod.object({
+  "id": zod.uuid(),
+  "orderNumber": zod.string(),
+  "customerPhone": zod.string(),
+  "customerName": zod.string(),
+  "deliveryType": zod.enum(['delivery', 'pickup']),
+  "districtName": zod.string(),
+  "address": zod.string(),
+  "pickupPoint": zod.string(),
+  "scheduledFor": zod.string(),
+  "items": zod.array(zod.object({
+  "productId": zod.string(),
+  "title": zod.string(),
+  "quantity": zod.int(),
+  "unitPrice": zod.int(),
+  "modifiers": zod.array(zod.string())
+})),
+  "paymentMethod": zod.enum(['cash', 'card-demo', 'online-demo']),
+  "cashChangeFrom": zod.int().nullable(),
+  "bonusSpent": zod.int(),
+  "bonusEarned": zod.int(),
+  "totalPrice": zod.int(),
+  "status": zod.enum(['ordered', 'cooking', 'ready', 'delivering', 'completed', 'cancelled']),
+  "courierName": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListFoodOrdersResponse = zod.array(ListFoodOrdersResponseItem)
+
+
+/**
+ * @summary Create an order with server-calculated totals
+ */
+export const createFoodOrderBodyCustomerPhoneRegExp = new RegExp('^\\+?[0-9 ()-]{10,20}$');
+export const createFoodOrderBodyCustomerNameMin = 2;
+export const createFoodOrderBodyCustomerNameMax = 120;
+
+export const createFoodOrderBodyAddressMax = 300;
+
+export const createFoodOrderBodyPickupPointMax = 200;
+
+export const createFoodOrderBodyScheduledForMax = 80;
+
+export const createFoodOrderBodyCashChangeFromMin = 0;
+
+export const createFoodOrderBodyUseBonusesDefault = false;
+export const createFoodOrderBodyItemsItemQuantityMin = 1;
+export const createFoodOrderBodyItemsItemQuantityMax = 20;
+
+export const createFoodOrderBodyItemsMin = 1;
+export const createFoodOrderBodyItemsMax = 30;
+
+
+
+export const CreateFoodOrderBody = zod.object({
+  "customerPhone": zod.string().regex(createFoodOrderBodyCustomerPhoneRegExp),
+  "customerName": zod.string().min(createFoodOrderBodyCustomerNameMin).max(createFoodOrderBodyCustomerNameMax),
+  "deliveryType": zod.enum(['delivery', 'pickup']),
+  "districtName": zod.string(),
+  "address": zod.string().max(createFoodOrderBodyAddressMax),
+  "pickupPoint": zod.string().max(createFoodOrderBodyPickupPointMax),
+  "scheduledFor": zod.string().max(createFoodOrderBodyScheduledForMax),
+  "paymentMethod": zod.enum(['cash', 'card-demo', 'online-demo']),
+  "cashChangeFrom": zod.int().min(createFoodOrderBodyCashChangeFromMin).nullable(),
+  "useBonuses": zod.boolean().default(createFoodOrderBodyUseBonusesDefault),
+  "items": zod.array(zod.object({
+  "productId": zod.string(),
+  "quantity": zod.int().min(createFoodOrderBodyItemsItemQuantityMin).max(createFoodOrderBodyItemsItemQuantityMax),
+  "modifiers": zod.array(zod.string())
+})).min(createFoodOrderBodyItemsMin).max(createFoodOrderBodyItemsMax)
+})
+
+export const CreateFoodOrderResponse = zod.object({
+  "id": zod.uuid(),
+  "orderNumber": zod.string(),
+  "customerPhone": zod.string(),
+  "customerName": zod.string(),
+  "deliveryType": zod.enum(['delivery', 'pickup']),
+  "districtName": zod.string(),
+  "address": zod.string(),
+  "pickupPoint": zod.string(),
+  "scheduledFor": zod.string(),
+  "items": zod.array(zod.object({
+  "productId": zod.string(),
+  "title": zod.string(),
+  "quantity": zod.int(),
+  "unitPrice": zod.int(),
+  "modifiers": zod.array(zod.string())
+})),
+  "paymentMethod": zod.enum(['cash', 'card-demo', 'online-demo']),
+  "cashChangeFrom": zod.int().nullable(),
+  "bonusSpent": zod.int(),
+  "bonusEarned": zod.int(),
+  "totalPrice": zod.int(),
+  "status": zod.enum(['ordered', 'cooking', 'ready', 'delivering', 'completed', 'cancelled']),
+  "courierName": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Move an order to its next allowed status
+ */
+export const UpdateFoodOrderStatusParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const UpdateFoodOrderStatusBody = zod.object({
+  "status": zod.enum(['cooking', 'ready', 'delivering', 'completed', 'cancelled'])
+})
+
+export const UpdateFoodOrderStatusResponse = zod.object({
+  "id": zod.uuid(),
+  "orderNumber": zod.string(),
+  "customerPhone": zod.string(),
+  "customerName": zod.string(),
+  "deliveryType": zod.enum(['delivery', 'pickup']),
+  "districtName": zod.string(),
+  "address": zod.string(),
+  "pickupPoint": zod.string(),
+  "scheduledFor": zod.string(),
+  "items": zod.array(zod.object({
+  "productId": zod.string(),
+  "title": zod.string(),
+  "quantity": zod.int(),
+  "unitPrice": zod.int(),
+  "modifiers": zod.array(zod.string())
+})),
+  "paymentMethod": zod.enum(['cash', 'card-demo', 'online-demo']),
+  "cashChangeFrom": zod.int().nullable(),
+  "bonusSpent": zod.int(),
+  "bonusEarned": zod.int(),
+  "totalPrice": zod.int(),
+  "status": zod.enum(['ordered', 'cooking', 'ready', 'delivering', 'completed', 'cancelled']),
+  "courierName": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Toggle whether a product can be ordered
+ */
+export const UpdateFoodProductStockParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateFoodProductStockBody = zod.object({
+  "inStock": zod.boolean()
+})
+
+export const UpdateFoodProductStockResponse = zod.object({
+  "id": zod.string(),
+  "category": zod.enum(['Пицца', 'Выпечка', 'Гриль', 'Свой магазин', 'Напитки']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "weightGrams": zod.int(),
+  "basePrice": zod.int(),
+  "modifiers": zod.array(zod.string()),
+  "modifierPrices": zod.record(zod.string(), zod.int()),
+  "inStock": zod.boolean(),
+  "ingredients": zod.array(zod.object({
+  "name": zod.string(),
+  "amount": zod.number(),
+  "unit": zod.string()
+}))
+})
+
+
+/**
+ * @summary Check ОмскВкус administrator session
+ */
+export const GetFoodAdminSessionResponse = zod.object({
+  "authenticated": zod.boolean(),
+  "configured": zod.boolean(),
+  "persistence": zod.enum(['local', 'database'])
+})
+
+
+/**
+ * @summary Sign in to staff screens
+ */
+export const createFoodAdminSessionBodyPasswordMin = 1;
+
+
+
+export const CreateFoodAdminSessionBody = zod.object({
+  "password": zod.string().min(createFoodAdminSessionBodyPasswordMin)
+})
+
+export const CreateFoodAdminSessionResponse = zod.object({
+  "authenticated": zod.boolean(),
+  "configured": zod.boolean(),
+  "persistence": zod.enum(['local', 'database'])
+})
+
+
+/**
+ * @summary Sign out from staff screens
+ */
+export const DeleteFoodAdminSessionResponse = zod.void()
+
+
+/**
  * @summary Check administrator session
  */
 export const GetAdminSessionResponse = zod.object({

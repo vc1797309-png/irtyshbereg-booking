@@ -1,6 +1,6 @@
-# [Project name]
+# ОмскВкус и ИртышБерег
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Рабочая область содержит два отдельных приложения: бронирование базы отдыха «ИртышБерег» и доставка «ОмскВкус».
 
 ## Run & Operate
 
@@ -22,15 +22,23 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/irtyshbereg-booking` — гостевая витрина и CRM бронирований
+- `artifacts/omskvkus-delivery` — меню, корзина, кухня, курьер и панель владельца
+- `artifacts/api-server` — общий Express API; маршруты обоих продуктов остаются раздельными
+- `lib/api-spec/openapi.yaml` — источник API-контрактов и сгенерированных клиентских хуков
+- `lib/db/src/schema` — PostgreSQL-схемы, включая отдельные таблицы `food_*` для доставки
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Заказы «ОмскВкус» используют PostgreSQL, когда настроен `DATABASE_URL`, и localStorage в локальном демо-режиме.
+- Сервер сам рассчитывает цены, доставку, скидку самовывоза и списание бонусов; клиент не задаёт итог заказа.
+- Сотрудники «ОмскВкус» входят через отдельную подписанную cookie-сессию; незаданный пароль закрывает панели.
+- Схемы приложения «ИртышБерег» и «ОмскВкус» хранятся раздельно и не должны мигрировать друг друга.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- «ИртышБерег»: бронирование домиков и бань, счета для компаний, CRM и обработка броней.
+- «ОмскВкус»: оформление заказов доставки по Омску, производственный экран кухни, маршруты курьера и аналитика владельца.
 
 ## User preferences
 
@@ -38,7 +46,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `pnpm --filter @workspace/db run push` применяется только к базе разработки; production-схема меняется через публикацию.
+- Для серверных панелей «ОмскВкус» необходимы `ADMIN_PASSWORD` и `SESSION_SECRET`; без них доступ должен оставаться закрытым.
 
 ## Pointers
 
