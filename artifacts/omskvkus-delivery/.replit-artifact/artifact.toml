@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/omskvkus/"
+title = "ОмскВкус · Доставка и CRM"
+description = "Отдельное интерактивное приложение для заказов локальной доставки, пекарни и магазина в Омске с витриной покупателя, кухней, курьером и аналитикой владельца."
+version = "1.0.0"
+id = "artifacts/omskvkus-delivery"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/omskvkus/" ]
+localPort = 20784
+
+[services.development]
+run = "pnpm --filter @workspace/omskvkus-delivery run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/omskvkus-delivery", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/omskvkus-delivery/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20784"
+BASE_PATH = "/omskvkus/"

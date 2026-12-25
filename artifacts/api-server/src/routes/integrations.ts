@@ -1,6 +1,11 @@
 import { timingSafeEqual } from "node:crypto";
 import { Router, type IRouter } from "express";
-import { LookupCompanyByInnBody, LookupCompanyByInnResponse } from "@workspace/api-zod";
+import {
+  LookupCompanyByInnBody,
+  LookupCompanyByInnResponse,
+  SuggestOmskAddressesBody,
+  SuggestOmskAddressesResponse,
+} from "@workspace/api-zod";
 import { handleTelegramCallback } from "../lib/telegram";
 
 const router: IRouter = Router();
@@ -83,6 +88,90 @@ router.post("/dadata/party", async (req, res): Promise<void> => {
   } catch (error) {
     req.log.error({ err: error }, "DaData party lookup failed");
     res.status(502).json({ error: "Не удалось выполнить поиск по ИНН. Повторите попытку." });
+  }
+});
+
+const demoOmskAddresses = [
+  "ул. Ленина, 12, Омск",
+  "пр. Карла Маркса, 24, Омск",
+  "пр. Мира, 39, Омск",
+  "ул. 70 лет Октября, 14, Омск",
+  "ул. Красный Путь, 20, Омск",
+];
+
+router.post("/dadata/address", async (req, res): Promise<void> => {
+  const parsed = SuggestOmskAddressesBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Введите не менее трёх символов адреса." });
+    return;
+  }
+
+  const query = parsed.data.query.trim();
+  if (query.length < 3) {
+    res.status(400).json({ error: "Введите не менее трёх символов адреса." });
+    return;
+  }
+  const apiKey = process.env.DADATA_API_KEY?.trim();
+  if (!apiKey) {
+    const normalizedQuery = query.toLocaleLowerCase("ru-RU");
+    const matches = demoOmskAddresses.filter((address) =>
+      address.toLocaleLowerCase("ru-RU").includes(normalizedQuery),
+    );
+    const suggestions = [
+      ...matches,
+      ...demoOmskAddresses.filter((address) => !matches.includes(address)),
+    ].slice(0, 5);
+    res.json(
+      SuggestOmskAddressesResponse.parse({
+        suggestions: suggestions.map((value) => ({ value })),
+        demo: true,
+      }),
+    );
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "https://suggestions.dadata.ru/suggestions/api/4_1/rs/suggest/address",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Token ${apiKey}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          query,
+          count: 5,
+          locations: [{ region: "Омская", city: "Омск" }],
+          restrict_value: true,
+        }),
+        signal: AbortSignal.timeout(7000),
+      },
+    );
+
+    if (!response.ok) {
+      req.log.warn({ statusCode: response.status }, "DaData address lookup returned an error");
+      res.status(502).json({ error: "Подсказки адресов временно недоступны." });
+      return;
+    }
+
+    const payload = (await response.json()) as {
+      suggestions?: Array<{ value?: string; data?: { city?: string | null } }>;
+    };
+    const suggestions = (payload.suggestions ?? [])
+      .filter(
+        (suggestion) =>
+          suggestion.data?.city?.toLocaleLowerCase("ru-RU") === "омск" &&
+          typeof suggestion.value === "string" &&
+          suggestion.value.length > 0,
+      )
+      .map((suggestion) => ({ value: suggestion.value! }));
+
+    res.json(SuggestOmskAddressesResponse.parse({ suggestions, demo: false }));
+  } catch {
+    req.log.error("DaData address lookup failed");
+    res.status(502).json({ error: "Не удалось получить подсказки адресов." });
   }
 });
 

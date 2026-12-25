@@ -16,6 +16,10 @@ tags:
     description: Protected administrator operations
   - name: system
     description: Runtime configuration and expiration operations
+  - name: food
+    description: Food catalog, customer orders and stock status for ОмскВкус
+  - name: food-admin
+    description: Protected staff operations for ОмскВкус
 paths:
   /healthz:
     get:
@@ -156,6 +160,210 @@ paths:
           description: Company not found
         "502":
           description: Company lookup provider is unavailable
+  /dadata/address:
+    post:
+      operationId: suggestOmskAddresses
+      tags: [food]
+      summary: Suggest delivery addresses restricted to Omsk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OmskAddressQuery"
+      responses:
+        "200":
+          description: Omsk address suggestions, real or demo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OmskAddressSuggestions"
+        "400":
+          description: Search text is invalid
+        "502":
+          description: Address lookup provider is unavailable
+  /omskvkus/telegram/webhook:
+    post:
+      operationId: processFoodTelegramWebhook
+      tags: [food]
+      summary: Process callbacks for the separate ОмскВкус Telegram bot
+      parameters:
+        - name: X-Telegram-Bot-Api-Secret-Token
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FoodTelegramWebhookUpdate"
+      responses:
+        "200":
+          description: Update processed or safely ignored while unconfigured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodTelegramWebhookResponse"
+        "400":
+          description: Invalid Telegram update payload
+        "401":
+          description: Invalid webhook secret
+        "503":
+          description: PostgreSQL is not configured
+  /catalog:
+    get:
+      operationId: getFoodCatalog
+      tags: [food]
+      summary: Get the ОмскВкус menu and Omsk delivery zones
+      responses:
+        "200":
+          description: Menu products and delivery zones
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodCatalog"
+  /orders:
+    get:
+      operationId: listFoodOrders
+      tags: [food-admin]
+      summary: List orders for staff screens
+      responses:
+        "200":
+          description: Food orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodOrder"
+        "401":
+          description: Staff session required
+        "503":
+          description: Database or administrator password is not configured
+    post:
+      operationId: createFoodOrder
+      tags: [food]
+      summary: Create an order with server-calculated totals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FoodOrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodOrder"
+        "400":
+          description: Invalid order
+        "409":
+          description: Product is unavailable or bonus balance changed
+        "503":
+          description: Database is not configured
+  /orders/{id}/status:
+    patch:
+      operationId: updateFoodOrderStatus
+      tags: [food-admin]
+      summary: Move an order to its next allowed status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FoodOrderStatusUpdate"
+      responses:
+        "200":
+          description: Updated food order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodOrder"
+        "400":
+          description: Invalid status transition
+        "401":
+          description: Staff session required
+        "404":
+          description: Order not found
+  /products/{id}/stock:
+    patch:
+      operationId: updateFoodProductStock
+      tags: [food-admin]
+      summary: Toggle whether a product can be ordered
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FoodProductStockUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodProduct"
+        "401":
+          description: Staff session required
+        "404":
+          description: Product not found
+  /food-admin/session:
+    get:
+      operationId: getFoodAdminSession
+      tags: [food-admin]
+      summary: Check ОмскВкус administrator session
+      responses:
+        "200":
+          description: Staff session status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodAdminSession"
+    post:
+      operationId: createFoodAdminSession
+      tags: [food-admin]
+      summary: Sign in to staff screens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FoodAdminLoginInput"
+      responses:
+        "200":
+          description: Staff session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodAdminSession"
+        "401":
+          description: Invalid password
+        "503":
+          description: Administrator password is not configured
+    delete:
+      operationId: deleteFoodAdminSession
+      tags: [food-admin]
+      summary: Sign out from staff screens
+      responses:
+        "204":
+          description: Staff session removed
   /admin/session:
     get:
       operationId: getAdminSession
@@ -413,6 +621,34 @@ components:
         address: { type: string }
         demo: { type: boolean }
       required: [inn, name, kpp, ogrn, address, demo]
+    OmskAddressQuery:
+      type: object
+      properties:
+        query: { type: string, minLength: 3, maxLength: 120 }
+      required: [query]
+    OmskAddressSuggestion:
+      type: object
+      properties:
+        value: { type: string, minLength: 1 }
+      required: [value]
+    OmskAddressSuggestions:
+      type: object
+      properties:
+        suggestions:
+          type: array
+          items:
+            $ref: "#/components/schemas/OmskAddressSuggestion"
+        demo: { type: boolean }
+      required: [suggestions, demo]
+    FoodTelegramWebhookUpdate:
+      type: object
+      additionalProperties: true
+    FoodTelegramWebhookResponse:
+      type: object
+      properties:
+        ok: { type: boolean }
+        ignored: { type: ["string", "null"] }
+      required: [ok]
     PublicBookingStatus:
       type: object
       properties:
@@ -445,4 +681,142 @@ components:
       properties:
         expiredCount: { type: integer }
       required: [expiredCount]
+    FoodIngredient:
+      type: object
+      properties:
+        name: { type: string }
+        amount: { type: number }
+        unit: { type: string }
+      required: [name, amount, unit]
+    FoodProduct:
+      type: object
+      properties:
+        id: { type: string }
+        category: { type: string, enum: [Пицца, Выпечка, Гриль, Свой магазин, Напитки] }
+        title: { type: string }
+        description: { type: string }
+        weightGrams: { type: integer }
+        basePrice: { type: integer }
+        modifiers:
+          type: array
+          items: { type: string }
+        modifierPrices:
+          type: object
+          additionalProperties: { type: integer }
+        inStock: { type: boolean }
+        ingredients:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodIngredient"
+      required: [id, category, title, description, weightGrams, basePrice, modifiers, modifierPrices, inStock, ingredients]
+    FoodDeliveryZone:
+      type: object
+      properties:
+        id: { type: string }
+        districtName: { type: string }
+        minFreeAmount: { type: integer }
+        deliveryFee: { type: integer }
+        avgMinutes: { type: integer }
+      required: [id, districtName, minFreeAmount, deliveryFee, avgMinutes]
+    FoodCatalog:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodProduct"
+        zones:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodDeliveryZone"
+      required: [products, zones]
+    FoodOrderItemInput:
+      type: object
+      properties:
+        productId: { type: string }
+        quantity: { type: integer, minimum: 1, maximum: 20 }
+        modifiers:
+          type: array
+          items: { type: string }
+      required: [productId, quantity, modifiers]
+    FoodOrderInput:
+      type: object
+      properties:
+        customerPhone:
+          type: string
+          pattern: "^\\+?[0-9 ()-]{10,20}$"
+        customerName: { type: string, minLength: 2, maxLength: 120 }
+        deliveryType: { type: string, enum: [delivery, pickup] }
+        districtName: { type: string }
+        address: { type: string, maxLength: 300 }
+        pickupPoint: { type: string, maxLength: 200 }
+        scheduledFor: { type: string, maxLength: 80 }
+        paymentMethod: { type: string, enum: [cash, card-demo, online-demo] }
+        cashChangeFrom: { type: ["integer", "null"], minimum: 0 }
+        useBonuses: { type: boolean, default: false }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items:
+            $ref: "#/components/schemas/FoodOrderItemInput"
+      required: [customerPhone, customerName, deliveryType, districtName, address, pickupPoint, scheduledFor, paymentMethod, cashChangeFrom, useBonuses, items]
+    FoodOrderItem:
+      type: object
+      properties:
+        productId: { type: string }
+        title: { type: string }
+        quantity: { type: integer }
+        unitPrice: { type: integer }
+        modifiers:
+          type: array
+          items: { type: string }
+      required: [productId, title, quantity, unitPrice, modifiers]
+    FoodOrder:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        orderNumber: { type: string }
+        customerPhone: { type: string }
+        customerName: { type: string }
+        deliveryType: { type: string, enum: [delivery, pickup] }
+        districtName: { type: string }
+        address: { type: string }
+        pickupPoint: { type: string }
+        scheduledFor: { type: string }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodOrderItem"
+        paymentMethod: { type: string, enum: [cash, card-demo, online-demo] }
+        cashChangeFrom: { type: ["integer", "null"] }
+        bonusSpent: { type: integer }
+        bonusEarned: { type: integer }
+        totalPrice: { type: integer }
+        status: { type: string, enum: [ordered, cooking, ready, delivering, completed, cancelled] }
+        courierName: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, orderNumber, customerPhone, customerName, deliveryType, districtName, address, pickupPoint, scheduledFor, items, paymentMethod, cashChangeFrom, bonusSpent, bonusEarned, totalPrice, status, courierName, createdAt]
+    FoodOrderStatusUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [cooking, ready, delivering, completed, cancelled] }
+      required: [status]
+    FoodProductStockUpdate:
+      type: object
+      properties:
+        inStock: { type: boolean }
+      required: [inStock]
+    FoodAdminLoginInput:
+      type: object
+      properties:
+        password: { type: string, minLength: 1 }
+      required: [password]
+    FoodAdminSession:
+      type: object
+      properties:
+        authenticated: { type: boolean }
+        configured: { type: boolean }
+        persistence: { type: string, enum: [local, database] }
+      required: [authenticated, configured, persistence]
 
